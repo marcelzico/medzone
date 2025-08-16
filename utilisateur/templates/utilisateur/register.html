@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S'inscrire</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .auth-card {
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            border: none;
+        }
+        .auth-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+        }
+        .form-control:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 0.25rem rgba(118, 75, 162, 0.25);
+        }
+        .btn-auth {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 10px 0;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .btn-auth:hover {
+            background: linear-gradient(135deg, #5a6fd1 0%, #673d93 100%);
+        }
+        .form-text {
+            font-size: 0.85rem;
+        }
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 8px;
+        }
+        .radio-group .form-check {
+            display: flex;
+            align-items: center;
+        }
+        .radio-group .form-check-input {
+            margin-top: 0;
+            margin-right: 8px;
+        }
+        @media (max-width: 576px) {
+            .auth-card {
+                margin-top: 1rem;
+                margin-bottom: 1rem;
+            }
+            .radio-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-md-8 col-lg-6">
+                <div class="card auth-card">
+                    <div class="card-header auth-header py-4">
+                        <h3 class="text-center mb-0"><i class="bi bi-person-plus"></i> Créer un compte</h3>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        {% include 'includes/messages.html' %}
+                        
+                        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                            {% csrf_token %}
+                            
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {% for error in form.non_field_errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            
+                            <div class="row g-3">
+                                <!-- Username Field -->
+                                <div class="col-md-6">
+                                    <label for="id_username" class="form-label">Nom d'utilisateur</label>
+                                    <input type="text" 
+                                           class="form-control {% if form.username.errors %}is-invalid{% endif %}" 
+                                           id="id_username" 
+                                           name="username" 
+                                           value="{{ form.username.value|default:'' }}"
+                                           required>
+                                    {% if form.username.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.username.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="form-text">150 caractères maximum. Lettres, chiffres et @/./+/-/_ uniquement.</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Email Field -->
+                                <div class="col-md-6">
+                                    <label for="id_email" class="form-label">Email</label>
+                                    <input type="email" 
+                                           class="form-control {% if form.email.errors %}is-invalid{% endif %}" 
+                                           id="id_email" 
+                                           name="email" 
+                                           value="{{ form.email.value|default:'' }}"
+                                           required>
+                                    {% if form.email.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.email.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- First Name -->
+                                <div class="col-md-6">
+                                    <label for="id_first_name" class="form-label">Prénom</label>
+                                    <input type="text" 
+                                           class="form-control {% if form.first_name.errors %}is-invalid{% endif %}" 
+                                           id="id_first_name" 
+                                           name="first_name" 
+                                           value="{{ form.first_name.value|default:'' }}"
+                                           required>
+                                    {% if form.first_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.first_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Last Name -->
+                                <div class="col-md-6">
+                                    <label for="id_last_name" class="form-label">Nom</label>
+                                    <input type="text" 
+                                           class="form-control {% if form.last_name.errors %}is-invalid{% endif %}" 
+                                           id="id_last_name" 
+                                           name="last_name" 
+                                           value="{{ form.last_name.value|default:'' }}"
+                                           required>
+                                    {% if form.last_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.last_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- IM Field -->
+                                <div class="col-12">
+                                    <label for="id_IM" class="form-label">Identifiant IM</label>
+                                    <input type="text" 
+                                           class="form-control {% if form.IM.errors %}is-invalid{% endif %}" 
+                                           id="id_IM" 
+                                           name="IM" 
+                                           value="{{ form.IM.value|default:'' }}"
+                                           required>
+                                    {% if form.IM.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.IM.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Profile Type Radio Buttons -->
+                                <div class="col-12">
+                                    <label class="form-label">Type de profil</label>
+                                    <div class="radio-group">
+                                        {% for choice in form.profile_type %}
+                                            <div class="form-check">
+                                                {{ choice.tag }}
+                                                <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                    {{ choice.choice_label }}
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% if form.profile_type.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.profile_type.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <p class="lead text-danger">Si vous êtes <b>étudiant(e)</b>, ne jamais essayer de s'incrire en te tant qu'ensiegnant, cela vous redirigera vers une page où vous ne pouvez pas voir les contenus du cours sans l'intervention de l'admin personnellement !!!</p>
+                                </div>
+                                
+                                <!-- Password 1 -->
+                                <div class="col-md-6">
+                                    <label for="id_password1" class="form-label">Mot de passe</label>
+                                    <input type="password" 
+                                           class="form-control {% if form.password1.errors %}is-invalid{% endif %}" 
+                                           id="id_password1" 
+                                           name="password1" 
+                                           required>
+                                    {% if form.password1.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.password1.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="form-text">
+                                            <ul class="list-unstyled mb-0">
+                                                <li><small><i class="bi bi-check-circle"></i> 8 caractères minimum</small></li>
+                                                <li><small><i class="bi bi-check-circle"></i> Pas uniquement numérique</small></li>
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Password 2 -->
+                                <div class="col-md-6">
+                                    <label for="id_password2" class="form-label">Confirmation</label>
+                                    <input type="password" 
+                                           class="form-control {% if form.password2.errors %}is-invalid{% endif %}" 
+                                           id="id_password2" 
+                                           name="password2" 
+                                           required>
+                                    {% if form.password2.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.password2.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <div class="form-text">Entrez le même mot de passe pour vérification.</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Submit Button -->
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn btn-auth w-100 py-2">
+                                        <i class="bi bi-person-plus"></i> S'inscrire
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <div class="text-center mt-4">
+                            <p class="mb-0">Vous avez déjà un compte? 
+                                <a href="{% url 'utilisateur:login' %}" class="text-decoration-none fw-bold">Connectez-vous</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Form validation
+        (function () {
+            'use strict'
+            
+            // Fetch all the forms we want to apply custom Bootstrap validation styles to
+            var forms = document.querySelectorAll('.needs-validation')
+            
+            // Loop over them and prevent submission
+            Array.prototype.slice.call(forms)
+                .forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                        }
+                        
+                        form.classList.add('was-validated')
+                    }, false)
+                })
+        })()
+    </script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Analytics{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Subject time chart
+        const subjectCtx = document.getElementById('subjectTimeChart').getContext('2d');
+        const subjectChart = new Chart(subjectCtx, {
+            type: 'bar',
+            data: {
+                labels: [{% for stat in subject_stats %}'{{ stat.subject__title }}',{% endfor %}],
+                datasets: [{
+                    label: 'Study Time (minutes)',
+                    data: [{% for stat in subject_stats %}{{ stat.total_time }},{% endfor %}],
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        // Daily study time chart
+        const dailyCtx = document.getElementById('dailyStudyChart').getContext('2d');
+        const dailyChart = new Chart(dailyCtx, {
+            type: 'line',
+            data: {
+                labels: [{% for stat in daily_stats %}'{{ stat.date|date:"M d" }}',{% endfor %}],
+                datasets: [{
+                    label: 'Daily Study Time (minutes)',
+                    data: [{% for stat in daily_stats %}{{ stat.total_time }},{% endfor %}],
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 2,
+                    tension: 0.1,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5>Study Time by Subject</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="subjectTimeChart" height="200"></canvas>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5>Daily Study Time</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="dailyStudyChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5>Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6>Total Study Time</h6>
+                    <p class="h4">{{ total_study_time }} minutes</p>
+                    <p class="text-muted">{{ total_study_time|div:60|floatformat:1 }} hours</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Most Studied Subject</h6>
+                    {% with subject_stats|first as top_subject %}
+                    <p class="h5">{{ top_subject.subject__title }}</p>
+                    <p class="text-muted">{{ top_subject.total_time }} minutes</p>
+                    {% endwith %}
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Average Daily Study</h6>
+                    <p class="h5">{{ total_study_time|div:30|floatformat:1 }} minutes</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5>Performance Correlation</h5>
+            </div>
+            <div class="card-body">
+                <p>Study time vs. quiz scores:</p>
+                <ul class="list-group list-group-flush">
+                    {% for stat in subject_stats %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ stat.subject__title }}
+                        <span class="badge bg-primary rounded-pill">{{ stat.avg_score|default:"N/A" }}%</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Available Subjects</h2>
+    <div class="row">
+        {% for subject in subjects %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ subject.title }}</h5>
+                    <p class="card-text">{{ subject.description|truncatechars:100 }}</p>
+                    <p class="text-muted">
+                        Created by: {{ subject.created_by.username }}<br>
+                        Number of chapter : {{ subject.chapters.count}}
+                    </p>
+                </div>
+                <div class="card-footer">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'lecon:subject_detail' subject.id %}" class="btn btn-primary btn-sm">View</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">No subjects available yet.</div>
+            {% if enrollment %}
+                {% for enroll in enrollment %}
+                <div class="card p-3">
+                    <p class="lead">Enrollment request already sent, waiting for the admin's approval.</p>
+                    <p>Status : <b>{{ enroll.status }}</b></p>
+                    <p>Requested at : <b>{{ enroll.requested_at }}</b></p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <a href="{% url "lecon:enrollment_request" %}" class="btn btn-info">Send an enrollment request</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

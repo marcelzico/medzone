@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Q&A{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4>Add Q&A to {{ chapter.title }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Question</label>
+                        {{ form.question }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sample Answer</label>
+                        {{ form.sample_answer }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Time Limit (seconds)</label>
+                        {{ form.time_limit }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Score required to pass the test</label>
+                        {{ form.score_to_pass }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a href="{% url 'lecon:chapter_detail' chapter.ue.pk chapter.pk %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

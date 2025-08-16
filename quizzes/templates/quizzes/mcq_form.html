@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Add MCQ{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <form method="post">
+            {% csrf_token %}
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4>Add MCQ to {{ chapter.title }}</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Question</label>
+                            {{ form.question }}
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Option 1</label>
+                                    {{ form.option1 }}
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Option 2</label>
+                                    {{ form.option2 }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Option 3</label>
+                                    {{ form.option3 }}
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Option 4</label>
+                                    {{ form.option4 }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Correct Option</label>
+                            {{ form.correct_option }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Explanation</label>
+                            {{ form.explanation }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Time Limit (seconds)</label>
+                            {{ form.time_limit }}
+                        </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a href="{% url 'lecon:chapter_detail' chapter.ue.pk chapter.pk %}" class="btn btn-secondary">Cancel</a>
+                
+        </form>
+    </div>
+</div>
+{% endblock %}

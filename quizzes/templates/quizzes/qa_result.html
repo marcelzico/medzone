@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}QA Quiz Result{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4>QA Quiz Result: {{ attempt.quiz.title }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <h2>Your Score: {{ attempt.score|floatformat:1 }}%</h2>
+                    <p class="lead">Average similarity with model answers</p>
+                </div>
+                
+                <div class="progress mb-4" style="height: 30px;">
+                    <div class="progress-bar bg-info" role="progressbar" style="width: {{ attempt.score }}%" 
+                         aria-valuenow="{{ attempt.score }}" aria-valuemin="0" aria-valuemax="100">
+                        {{ attempt.score|floatformat:1 }}%
+                    </div>
+                </div>
+                
+                <h5 class="mt-4">Detailed Feedback:</h5>
+                <div class="accordion" id="answersAccordion">
+                    {% for answer in attempt.student_answers.all %}
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#collapse{{ forloop.counter }}" aria-expanded="false" 
+                                    aria-controls="collapse{{ forloop.counter }}">
+                                Question {{ forloop.counter }}: {{ answer.question.question|truncatechars:50 }}
+                                <span class="badge bg-{% if answer.similarity_score >= 70 %}success{% elif answer.similarity_score >= 40 %}warning{% else %}danger{% endif %} ms-2">
+                                    {{ answer.similarity_score|floatformat:1 }}%
+                                </span>
+                            </button>
+                        </h2>
+                        <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse" 
+                             aria-labelledby="heading{{ forloop.counter }}" data-bs-parent="#answersAccordion">
+                            <div class="accordion-body">
+                                <div class="mb-3">
+                                    <h6>Your Answer:</h6>
+                                    <p class="bg-light p-3 rounded">{{ answer.answer }}</p>
+                                </div>
+                                <div class="mb-3">
+                                    <h6>Model Answer:</h6>
+                                    <p class="bg-light p-3 rounded">{{ answer.question.sample_answer }}</p>
+                                </div>
+                                {% if answer.feedback %}
+                                <div class="alert alert-info">
+                                    <h6>Feedback:</h6>
+                                    <p>{{ answer.feedback }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <a href="{% url 'lecon:subject_detail' attempt.quiz.subject.pk %}" class="btn btn-primary">
+                        Back to Subject
+                    </a>
+                    <a href="{% url 'quizzes:quiz_results' %}" class="btn btn-outline-primary">
+                        View All Results
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

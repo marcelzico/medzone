@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Create MCQ Quiz{% endblock %}
+
+{% block extra_css %}
+<style>
+    .select2-container {
+        width: 100% !important;
+    }
+    .select2-selection {
+        height: auto !important;
+        min-height: 38px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4>Create MCQ Quiz for {{ subject.title }}</h4>
+        </div>
+        <div class="card-body">
+            <form method="post" id="quizForm">
+                {% csrf_token %}
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.title.label_tag }}
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.title.errors.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.time_limit.label_tag }}
+                        {{ form.time_limit }}
+                    </div>
+                    <div class="col-md-6 mt-2">
+                        {{ form.score_to_pass.label_tag }}
+                        {{ form.score_to_pass }}
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    {{ form.description.label_tag }}
+                    {{ form.description }}
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.chapters.label_tag }}
+                        {{ form.chapters }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.questions.label_tag }}
+                        {{ form.questions }}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.start_date.label_tag }}
+                        {{ form.start_date }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.end_date.label_tag }}
+                        {{ form.end_date }}
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    {{ form.max_attempts.label_tag }}
+                    {{ form.max_attempts }}
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Create Quiz</button>
+                <a href="{% url 'lecon:subject_detail' subject.pk %}" class="btn btn-secondary">Cancel</a>
+
+                <!-- Add this to your quiz form templates -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize Select2 for better multi-select experience
+    $(document).ready(function() {
+        $('#id_chapters, #id_questions').select2({
+            placeholder: "Select items",
+            allowClear: true
+        });
+        
+        // Form validation
+        $('#quizForm').on('submit', function() {
+            let isValid = true;
+            $('.is-invalid').removeClass('is-invalid');
+            
+            // Validate required fields
+            $('#id_title, #id_start_date, #id_end_date').each(function() {
+                if (!$(this).val()) {
+                    $(this).addClass('is-invalid');
+                    isValid = false;
+                }
+            });
+            
+            // Validate at least one chapter and question selected
+            if ($('#id_chapters').val() === null || $('#id_chapters').val().length === 0) {
+                $('#id_chapters').addClass('is-invalid');
+                isValid = false;
+            }
+            
+            if ($('#id_questions').val() === null || $('#id_questions').val().length === 0) {
+                $('#id_questions').addClass('is-invalid');
+                isValid = false;
+            }
+            
+            return isValid;
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+
+
+{% block title %}
+    {{chapter}}
+{% endblock title %}
+
+{% block content %}
+<div class="d-flex flex-row-reverse">
+    <a href="{% url "lecon:chapter_detail" chapter.ue.id chapter.id %}" class="btn btn-sm btn-warning">Go back</a>
+</div>
+
+<div class="container">
+    <h1 class="display-5 mt-3 mb-2 text-center text-danger">
+        {{ chapter }}
+    </h1>
+
+{% comment %} LES CONTENUS DE LA LECON {% endcomment %}
+    {% if copies %}
+        <div class="row">
+            {% for obj in copies %}
+            <hr>
+            {% if request.user.is_teacher or request.user.is_superuser %}
+                <div class="text-end">
+                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ obj.id }}">
+                        Delete
+                    </button>
+                    <a href="{% url 'lessoncopy:modify' chapter.id obj.id %}" class="btn btn-sm btn-info">Modify</a>
+                </div>
+            {% endif %}
+                <div class="heading"
+                     style="
+                        {% if obj.heading_level == '1' %}
+                            color: rgba(69, 152, 225, 1); font-size: 1.5em;                       
+                        {% elif obj.heading_level == '2' %}
+                            color: #44993c; font-size: 1.4em;
+                        {% elif obj.heading_level == '3' %}
+                            color: purple; font-size: 1.3em;
+                        {% elif obj.heading_level == '4' %}
+                            color:rgb(55, 128, 122); font-size: 1.2em; pading-left: 5rem;
+                        {% elif obj.heading_level == '5' %}
+                            color:rgb(198, 162, 91); pading-left: 20px; font-size: 1.1em;
+                        {% elif obj.heading_level == '6' %}
+                            color:rgba(0, 181, 139, 0.61); pading-left: 30px; font-size: 1.1em;
+                        {% elif obj.heading_level == '7' %}
+                            color:rgb(112, 1, 146); pading-left: 40px; font-size: 1.1em;
+                        {% elif obj.heading_level == '8' %}
+                            color:rgb(196, 87, 111); pading-left: 50px; font-size: 1.1em;
+                        {% elif obj.heading_level == '9' %}
+                            color:rgb(48, 135, 30); pading-left: 60px; font-size: 1.1em;
+                        {% comment %} {% elif obj.heading_level == 'Titre sans numéro' %}
+                            color:rgb(203, 137, 36); font-style: italic; font-size: 1.1em;
+                        {% elif obj.heading_level == 'Texte accentué' %}
+                            color:rgb(190, 69, 85); font-style: italic; font-size: 1.1em; {% endcomment %}
+                        {% endif %}
+                ">
+                    T{{obj.heading_level}} : {{obj.heading}}
+                </div>
+            
+                
+                <div class="row">
+                    <div class="col">
+                        {% if obj.content %}
+                            <p class="">{{obj.content | linebreaksbr }}</p>
+                        {% endif %}
+                    </div>
+                    {% if obj.explication %}
+                    <div class="col-3">    
+                        <p class="text-success lead">Explications :</p>
+                        <p class="">{{ obj.explication | linebreaks }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if obj.caption or obj.image %}
+                <div>
+                    {% if obj.image %}
+                        <img src="{{obj.image.url}}" alt="Image" height="300" width="auto" class="img-thumbnail">
+                    {% endif %}
+                    <p style="font-style: italic;" class="">{{ obj.caption | linebreaks }}</p>
+
+                </div>
+                {% endif %} 
+
+                {% if obj.table %}   
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            {% for row in obj.table %}
+                                <tbody>
+                                    <tr>
+                                        {% for cell in row %}
+                                            <td>{{ cell }}</td>
+                                        {% endfor %}
+                                    </tr>
+                                    
+                                </tbody>
+                            {% endfor %}
+                        </table>
+                    </div>  
+                {% endif %} 
+               
+            <!-- Delete Confirmation Modal -->
+            <div class="modal fade" id="deleteModal{{ obj.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ obj.id }}" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteModalLabel{{ obj.id }}">Confirm Deletion</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete "<strong>{{ obj.title }}</strong>"? This action cannot be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    
+                    <form method="post" action="{% url 'lessoncopy:delete' chapter.id obj.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                    </form>
+                </div>
+                </div>
+            </div>
+            </div>
+
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-center lead">No contents added for this chapter, stay tuned, content will be added soon!</p>
+    {% endif %} 
+    <div class="text-center">
+        <a href="{% url "quizzes:start_mcq" chapter.id %}" class="btn btn-sm btn-info m-2">Take MCQ quiz</a>
+        <a href="{% url "quizzes:start_tf" chapter.id %}" class="btn btn-sm btn-info m-2">Take TF quiz</a>
+        {% comment %} <a href="{% url "quizzes:start_qa" chapter.id %}" class="btn btn-sm btn-info m-2">Take QA quiz</a> {% endcomment %}
+    </div>
+</div>
+
+{% endblock content %}
+
+
+{% block scripts %}
+    <script>
+        // JavaScript code can be added here if needed
+    </script>
+{% endblock scripts %}

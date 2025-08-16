@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ unite.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ unite.title }}</h1>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <p>{{ unite.description }}</p>
+            <p class="text-muted">
+                Created by: {{ unite.created_by.username }} 
+            </p>
+        </div>
+    </div>
+</div>
+<p class="lead">Actions</p>
+<div class="d-flex justify-content-between align-items-center mb-1">
+    {% if request.user.is_student or request.user.is_superuser %}
+        {% if mcq_quizzes %}
+            {% for mcq in mcq_quizzes %}
+            <div>
+                <a href="{% url 'quizzes:start_mcq_quiz' unite.id %}" class="btn btn-success ms-2 mb-1">
+                    Take MCQ Quiz
+                </a>
+                <a href="{% url 'quizzes:start_qa_quiz' unite.id %}" class="btn btn-info ms-2 mb-1">
+                    Take QA Quiz
+                </a>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+</div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    {% if request.user.is_superuser %}
+    <div>
+        <a href="{% url 'lecon:create_chapter' unite.id %}" class="btn btn-primary ms-2 mb-1">
+            <i class="bi bi-plus-lg"></i> Add Chapter
+        </a>
+        <a href="{% url 'quizzes:create_mcq_quiz' unite.id %}" class="btn btn-success ms-2 mb-1">
+            <i class="bi bi-plus-lg"></i> MCQ Quiz
+        </a>
+        <a href="{% url 'quizzes:create_qa_quiz' unite.id %}" class="btn btn-info ms-2 mb-1">
+            <i class="bi bi-plus-lg"></i> QA Quiz
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5>Chapters</h5>
+    </div>
+    <div class="card-body">
+        {% if chapters %}
+        <div class="list-group">
+            {% for chapter in chapters %}
+            <a href="{% url 'lecon:chapter_detail' unite.id chapter.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">Chapter {{ chapter.order }}: {{ chapter.title }}</h5>
+                    <small>{{ chapter.mcqs.count }} MCQs, {{ chapter.question_answers.count }} Q&As</small>
+                </div>
+                <p class="mb-1">{{ chapter.description|truncatechars:100 }}</p>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No chapters available yet.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

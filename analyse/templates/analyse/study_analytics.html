@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+
+{% block title %}Study Analytics{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Subject time chart
+    const subjectCtx = document.getElementById('subjectTimeChart').getContext('2d');
+    new Chart(subjectCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for stat in subject_stats %}'{{ stat.subject__title }}',{% endfor %}],
+            datasets: [{
+                label: 'Study Time (minutes)',
+                data: [{% for stat in subject_stats %}{{ stat.total_time }},{% endfor %}],
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    // Daily study time chart
+    const dailyCtx = document.getElementById('dailyStudyChart').getContext('2d');
+    new Chart(dailyCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for stat in daily_stats %}'{{ stat.date|date:"M d" }}',{% endfor %}],
+            datasets: [{
+                label: 'Daily Study Time (minutes)',
+                data: [{% for stat in daily_stats %}{{ stat.total_time }},{% endfor %}],
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 2,
+                tension: 0.1,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5>Study Time by Subject</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="subjectTimeChart" height="200"></canvas>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5>Daily Study Time</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="dailyStudyChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5>Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6>Total Study Time</h6>
+                    <p class="h4">{{ total_study_time }} minutes</p>
+                    
+                    {% comment %} <p class="text-muted">{{ total_study_hours|minutes_to_hours }}</p> {% endcomment %}
+                    <p class="text-muted">{{ total_study_hours }} hours</p>
+                    {% comment %} {% if total_study_time %}
+                        <p class="text-muted">{{ total_study_time|div:60|floatformat:1 }} hours</p>
+                    {% else %}
+                        <p class="text-muted">0 hours</p>
+                    {% endif %}
+                    <p class="text-muted">{{ total_study_hours }} hours</p> {% endcomment %}
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Average Daily Study</h6>
+                    <p class="h5">{{ average_daily_study }} minutes</p>
+                </div>
+                
+                {% if subject_stats|length > 0 %}
+                <div class="mb-3">
+                    <h6>Most Studied Subject</h6>
+                    <p class="h5">{{ subject_stats.0.subject__title }}</p>
+                    <p class="text-muted">{{ subject_stats.0.total_time }} minutes</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5>Recent Sessions</h5>
+            </div>
+            <div class="card-body">
+                {% if sessions %}
+                <ul class="list-group list-group-flush">
+                    {% for session in sessions|slice:":5" %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong>{{ session.subject.title }}</strong>
+                                {% if session.chapter %}<br>{{ session.chapter.title }}{% endif %}
+                            </div>
+                            <div class="text-end">
+                                {{ session.duration }} min<br>
+                                <small>{{ session.start_time|date:"M d" }}</small>
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="alert alert-info">
+                    No study sessions recorded yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

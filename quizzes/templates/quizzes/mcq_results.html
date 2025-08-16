@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz Results{% endblock %}
+
+{% block content %}
+<div class="text-end">
+    <div class="dropdown">
+        <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="results" data-bs-toggle="dropdown" aria-expanded="false">
+        Other results
+        </button>
+         <ul class="dropdown-menu" aria-labelledby="results">
+        {% comment %} <li><h6 class="dropdown-header">Weekly evaluation</h6></li>
+        <li><a class="dropdown-item" href="{% url "quizzes:mcq_quiz_results" %}">MCQ quiz results</a></li>
+        <li><a class="dropdown-item" href="{% url "quizzes:qa_quiz_results" %}">QA quiz results</a></li>
+        <li><hr class="dropdown-divider"></li> {% endcomment %}
+        <li><h6 class="dropdown-header">Weekly daily evaluation</h6></li>
+        <li><a class="dropdown-item" href="{% url "quizzes:mcq_results" %}">MCQ results</a></li>
+        <li><a class="dropdown-item" href="{% url "quizzes:qa_results" %}">QA results</a></li>
+        <li><a class="dropdown-item" href="{% url "quizzes:tf_results" %}">TF results</a></li>
+        </ul>
+    </div>
+</div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Multiple choice question (MCQ) results for daily learning</h1>
+</div>
+
+<div class="row">
+    {% if mcq_results %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Chapter</th>
+                    <th>Score</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for quiz in mcq_results %}
+                <tr>
+                    <td>{{ quiz.user }}</td>
+                    <td>{{ quiz.chapter }}</td>
+                    <td>
+                        <span class="badge bg-{% if quiz.score >= 70 %}success{% elif quiz.score >= 40 %}warning{% else %}danger{% endif %}">
+                            {{ quiz.score|floatformat:1 }}%
+                        </span>
+                    </td>
+                    <td>{{ quiz.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        No results available yet!
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

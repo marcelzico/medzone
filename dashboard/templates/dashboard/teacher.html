@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5>Your Subjects</h5>
+            </div>
+            <div class="card-body">
+                {% if subjects %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Students</th>
+                                <th>Chapters</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for subject in subjects %}
+                            <tr>
+                                <td>{{ subject.title }}</td>
+                                <td>{{ subject.students.count }}</td>
+                                <td>{{ subject.chapters.count }}</td>
+                                <td>
+                                    <a href="{% url 'lecon:subject_detail' subject.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                                    <a href="#" class="btn btn-sm btn-outline-success">Manage</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    You haven't created any subjects yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'lecon:create_subject' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg"></i> Create Subject
+                    </a>
+                    <a href="{% url 'quizzes:quiz_results' %}" class="btn btn-info">
+                        <i class="bi bi-clipboard-data"></i> View Results
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5>Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for activity in recent_activity %}
+                    <li class="list-group-item">
+                        <small class="text-muted">{{ activity.timestamp|timesince }} ago</small>
+                        <p class="mb-1">{{ activity.message }}</p>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item">No recent activity</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

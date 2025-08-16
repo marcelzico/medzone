@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>True or false quiz for {{chapter.title}}</h2>
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<form action="" method='POST'>
+    {% csrf_token %}
+    <ol>
+    {% for question in questions %}
+    <div class="question">
+        <li><p>{{ question.question }}</p></li>
+        <input type="radio" name="question_{{ question.id }}" value="True" class="form-check-input" id="question-{{question.id}}-a">
+        <label for="question-{{question.id}}-a" class="form-label-input">Vrai</label><br>
+        <input type="radio" name="question_{{ question.id }}" value="False" class="form-check-input" id="question-{{question.id}}-b">
+        <label for="question-{{question.id}}-b" class="form-label-input">Faux</label>
+
+    </div>
+    {% endfor %}
+    </ol>
+    <button type="submit" class="btn btn-primary">Submit</button>
+    <a href="{% url "lecon:chapter_detail" chapter.ue.id chapter.id %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

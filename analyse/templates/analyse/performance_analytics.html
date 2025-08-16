@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Performance Analytics{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Performance trend chart
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        const performanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [{% for analytic in analytics %}'{{ analytic.date|date:"M d" }}',{% endfor %}],
+                datasets: [
+                    {
+                        label: 'MCQ Scores',
+                        data: [{% for analytic in analytics %}{{ analytic.average_mcq_score|default:0 }},{% endfor %}],
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                        tension: 0.1,
+                        fill: true
+                    },
+                    {
+                        label: 'QA Scores',
+                        data: [{% for analytic in analytics %}{{ analytic.average_qa_score|default:0 }},{% endfor %}],
+                        borderColor: 'rgb(54, 162, 235)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                        tension: 0.1,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5>Performance Trend</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="performanceChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5>Recent Performance</h5>
+            </div>
+            <div class="card-body">
+                {% if analytics %}
+                <ul class="list-group list-group-flush">
+                    {% for analytic in analytics|slice:":5" %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ analytic.date|date:"M d" }}
+                        <span>
+                            <span class="badge bg-info">MCQ: {{ analytic.average_mcq_score|default:"-" }}%</span>
+                            <span class="badge bg-success ms-1">QA: {{ analytic.average_qa_score|default:"-" }}%</span>
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="alert alert-info">
+                    No performance data available yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5>Recommendations</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6><i class="bi bi-lightbulb"></i> Study Tip</h6>
+                    <p>Based on your recent performance, you might want to review chapters 3 and 5 where your scores were lower.</p>
+                </div>
+                <div class="alert alert-success">
+                    <h6><i class="bi bi-check-circle"></i> Strong Areas</h6>
+                    <p>You're doing well in chapters 1 and 4. Keep up the good work!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header bg-secondary text-white">
+        <h5>Detailed Performance</h5>
+    </div>
+    <div class="card-body">
+        {% if analytics %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Study Time</th>
+                        <th>MCQ Avg</th>
+                        <th>QA Avg</th>
+                        <th>Chapters Completed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for analytic in analytics %}
+                    <tr>
+                        <td>{{ analytic.date|date:"M d, Y" }}</td>
+                        <td>{{ analytic.total_study_time }} mins</td>
+                        <td>
+                            <span class="badge bg-{% if analytic.average_mcq_score >= 70 %}success{% elif analytic.average_mcq_score >= 40 %}warning{% else %}danger{% endif %}">
+                                {{ analytic.average_mcq_score|default:"-" }}%
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if analytic.average_qa_score >= 70 %}success{% elif analytic.average_qa_score >= 40 %}warning{% else %}danger{% endif %}">
+                                {{ analytic.average_qa_score|default:"-" }}%
+                            </span>
+                        </td>
+                        <td>{{ analytic.chapters_completed }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No performance data available yet.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

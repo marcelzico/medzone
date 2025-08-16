@@ -1,0 +1,38 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'dashboard:dashboard' %}">MedZone</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'lecon:subject_list' %}">Subjects</a>
+                </li>
+                {% comment %} {% if request.user.is_teacher or request.user.is_superuser %} {% endcomment %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'quizzes:mcq_results' %}">Results</a>
+                </li>
+                {% comment %} {% endif %} {% endcomment %}
+                {% if request.user.is_superuser or request.user.is_staff %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin" target="_blank">Admin</a>
+                </li>
+                {% endif %}
+
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ request.user.username }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'utilisateur:profile' %}">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'utilisateur:logout' %}">Logout</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

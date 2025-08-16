@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ chapter.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-row-reverse">
+    <a href="{% url "lecon:subject_detail" chapter.ue.id %}" class="btn btn-sm btn-warning">Go back</a>
+</div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ chapter.ue.title }} - {{ chapter.title }}</h1>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <p class="card-text">{{ chapter.description }}</p>
+    </div>
+</div>
+
+{% comment %} LESSON DETAILS {% endcomment %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5>Chapter contents</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Prof : {{chapter.prof}}</h6>
+                        </div>
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Chapter number : {{chapter.order}}</h6>
+                        </div>
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Completed : {{chapter.is_active}}</h6>
+                        </div>
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Created at : {{chapter.created_at}}</h6>
+                        </div>
+                        {% if chapter.updated_at > chapter.created_at %}
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Updated at : {{chapter.updated_at}}</h6>
+                            <small></small>
+                        </div>
+                        {% endif %}
+
+                        <div class="mt-2">
+                            <a href="{% url "lessoncopy:lesson" chapter.ue.id chapter.id %}" class="btn btn-sm btn-success">Read</a>
+                            {% if request.user.is_teacher or request.user.is_superuser %}
+                            <a href="#" class="btn btn-sm btn-primary">Edit</a>
+                                {% if request.user.is_superuser %}
+                                <a href="#" class="btn btn-sm btn-danger">Delete</a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+{% comment %} UPLOADED DOCUMENTS {% endcomment %}
+    {% if request.user.is_superuser %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5>Uploaded documents</h5>
+            </div>
+            <div class="card-body">
+                {% if document %}
+                <div class="list-group">
+                    {% for doc in document %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1"></h6>
+                            <a href="{{doc.file.url}}">{{doc.chapter}}</a>
+                            <small></small>
+                        </div>
+                        
+                        {% if request.user.is_teacher or request.user.is_superuser %}
+                        <div class="mt-2">
+                            <a href="#" class="btn btn-sm btn-primary">Edit</a>
+                            <a href="#" class="btn btn-sm btn-danger">Delete</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    No document uploaded for this chapter.
+                </div>
+                <a href="{% url 'lessoncopy:chapter-upload-document' chapter.pk %}" class="btn btn-sm btn-secondary">Upload document</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% comment %} </div> {% endcomment %}
+
+{% comment %} MCQ {% endcomment %}
+{% comment %} <div class="row"> {% endcomment %}
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5>Multiple Choice Questions</h5>
+            </div>
+            <div class="card-body">
+                {% if mcqs %}
+                <div class="list-group">
+                    {% comment %} {% for mcq in mcqs %} {% endcomment %}
+                    <div class="list-group-item">
+
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Number of questions : {{mcqs.count}}</h6>
+                            <small></small>
+                        </div>
+
+                        
+                        <div class="mt-2">
+                            {% if request.user.is_student or request.user.is_superuser %}
+                            <a href="{% url 'quizzes:start_mcq' chapter.pk %}" class="btn btn-sm btn-primary">Take MCQ</a>
+                            {% endif %}
+
+                            {% if request.user.is_teacher  or request.user.is_superuser %}
+                            <a href="#" class="btn btn-sm btn-success">View</a>
+                            <a href="{% url 'quizzes:create_mcq' chapter.id %}" class="btn btn-sm btn-info">Add MCQ</a>
+                            {% endif %}
+                        </div>
+                        
+                    </div>
+                    {% comment %} {% endfor %} {% endcomment %}
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    No MCQs available for this chapter.
+                </div>
+                    {% if request.user.is_teacher or request.user.is_superuser %}
+                        <a href="{% url 'quizzes:create_mcq' chapter.pk %}" class="btn btn-sm btn-primary">Add MCQ</a>
+                        <a href="{% url 'quizzes:upload_csv_mcq' chapter.id %}" class="btn btn-sm btn-secondary">Upload CSV file</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+{% comment %} QUESTIONS AND ANSWERS {% endcomment %}
+{% if request.user.is_superuser %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5>Question & Answers</h5>
+            </div>
+            <div class="card-body">
+                {% if qas %}
+                <div class="list-group">
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Number of questions : {{qas.count}}</h6>
+                            <small></small>
+                        </div>
+                        
+                        <div class="mt-2">
+                            {% if request.user.is_student or request.user.is_superuser %}
+                            <a href="{% url 'quizzes:start_qa' chapter.pk %}" class="btn btn-sm btn-primary">Take Q&A</a>
+                            {% endif %}
+
+                            {% if request.user.is_teacher or request.user.is_superuser%}
+                            <a href="#" class="btn btn-sm btn-primary">View</a>
+                            <a href="{% url 'quizzes:create_qa' chapter.pk %}" class="btn btn-sm btn-primary">Add Q&A</a>
+                            {% endif %}
+                        </div>
+                        
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    No Q&As available for this chapter.
+                </div>
+                    {% if request.user.is_teacher or request.user.is_superuser %}
+                        <a href="{% url 'quizzes:create_qa' chapter.pk %}" class="btn btn-sm btn-primary">Add Q&A</a>
+                        <a href="{% url 'quizzes:upload_csv_qa' chapter.pk %}" class="btn btn-sm btn-secondary">Upload  CSV file</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endif %}  
+{% comment %} TRUE OR FALSE {% endcomment %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5>True or false questions</h5>
+            </div>
+            <div class="card-body">
+                {% if tfs %}
+                <div class="list-group">
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Number of questions : {{tfs.count}}</h6>
+                            <small></small>
+                        </div>
+                        
+                        <div class="mt-2">
+                            {% if request.user.is_student or request.user.is_superuser %}
+                            <a href="{% url 'quizzes:start_tf' chapter.pk %}" class="btn btn-sm btn-primary">Take Q&A</a>
+                            {% endif %}
+
+                            {% if request.user.is_teacher or request.user.is_superuser%}
+                            <a href="#" class="btn btn-sm btn-primary">View</a>
+                            {% comment %} <a href="{% url 'quizzes:create_qa' chapter.pk %}" class="btn btn-sm btn-primary">Add Q&A</a> {% endcomment %}
+                            {% endif %}
+                        </div>
+                        
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    No Q&As available for this chapter.
+                </div>
+                    {% if request.user.is_teacher or request.user.is_superuser %}
+                        {% comment %} <a href="{% url 'quizzes:create_qa' chapter.pk %}" class="btn btn-sm btn-primary">Add Q&A</a> {% endcomment %}
+                        <a href="{% url 'quizzes:upload_csv_tf' chapter.pk %}" class="btn btn-sm btn-secondary">Upload  CSV file</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+</div>
+{% endblock %}
